@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexMart – Modern E-commerce Demo</title>
+<meta name="description" content="Professional e-commerce demo built with vanilla HTML/CSS/JS. Full shopping experience: cart, wishlist, checkout, search, filters. Responsive, no dependencies.">
+<meta name="keywords" content="ecommerce, shopping cart, javascript, demo, nexmart, responsive">
+<meta name="author" content="Cyber09m">
+<meta name="theme-color" content="#FF5722">
+
+<!-- Open Graph -->
+<meta property="og:title" content="NexMart – Shop Everything">
+<meta property="og:description" content="Modern e-commerce demo with full shopping flow. Try the live experience!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cyber09m.github.io/nexmart/">
+<meta property="og:image" content="https://cyber09m.github.io/nexmart/screenshots/hero.png">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link href="css/styles.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast"><div class="toast-dot">✓</div><span id="toastMsg">Done!</span></div>
+
+<!-- ===== OVERLAYS ===== -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeAllDrawers()"></div>
+<div class="modal-overlay" id="modalOverlay">
+  <!-- QUICK VIEW, AUTH, CHECKOUT, SUCCESS rendered inside here -->
+</div>
+
+<!-- ===== CART DRAWER ===== -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="drawer-header">
+    <h3>🛒 Shopping Cart <span id="cartCountLabel" style="font-size:13px;font-weight:400;color:var(--mid)"></span></h3>
+    <button class="drawer-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty-state" id="cartEmpty">
+      <span class="ce-icon">🛒</span>
+      <h4>Your cart is empty</h4>
+      <p>Add some products to get started!</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="promo-row">
+      <input type="text" id="promoInput" placeholder="Promo code (try: SAVE20)" />
+      <button onclick="applyPromo()">Apply</button>
+    </div>
+    <div class="promo-msg" id="promoMsg">🎉 SAVE20 applied — 20% discount!</div>
+    <div class="summary-row"><span>Subtotal</span><span id="cartSub">$0.00</span></div>
+    <div class="summary-row discount" id="discRow" style="display:none"><span>Discount (20%)</span><span id="discAmt"></span></div>
+    <div class="summary-row total"><span>Total</span><span id="cartTotal">$0.00</span></div>
+    <div class="free-ship">🚚 Free shipping on this order!</div>
+    <button class="btn-checkout" onclick="openCheckout()">Checkout Securely →</button>
+    <button class="btn-cont" onclick="closeCart()">Continue Shopping</button>
+    <div class="trust-row">
+      <span class="trust-item">🔒 Secure</span>
+      <span class="trust-item">↩ 30-day returns</span>
+      <span class="trust-item">✓ Encrypted</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WISHLIST DRAWER ===== -->
+<div class="wish-drawer" id="wishDrawer">
+  <div class="drawer-header">
+    <h3>❤️ Wishlist <span id="wishCountLabel" style="font-size:13px;font-weight:400;color:var(--mid)"></span></h3>
+    <button class="drawer-close" onclick="closeWishlist()">✕</button>
+  </div>
+  <div class="cart-body" id="wishBody">
+    <div class="cart-empty-state">
+      <span class="ce-icon">🤍</span>
+      <h4>Nothing saved yet</h4>
+      <p>Heart products you love to save them here</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ANNOUNCEMENT BAR ===== -->
+<div class="ann">✦ <b>SUMMER SALE</b> — Up to 60% off across all categories &nbsp;·&nbsp; <span>Free shipping over $49</span> &nbsp;·&nbsp; Use <b>SAVE20</b> for extra 20% off ✦</div>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="header-top">
+    <div class="logo" onclick="scrollToTop()">Nex<span style="color:var(--accent)">Mart</span><span class="logo-dot"></span></div>
+    <div class="search-wrap" id="searchWrap">
+      <input type="text" id="searchInput" placeholder="Search products, brands, categories…" oninput="handleSearch(this.value)" onfocus="showSuggestions()" onblur="hideSuggestions()" />
+      <button class="search-btn" onclick="doSearch()">🔍 Search</button>
+      <div class="search-suggestions" id="searchSugg"></div>
+    </div>
+    <div class="header-actions">
+      <button class="user-pill" id="userPill" onclick="openAuth()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+        <span id="userLabel">Sign In</span>
+      </button>
+      <button class="hbtn" onclick="openWishlist()" title="Wishlist">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="hbadge hidden" id="wishBadge">0</span>
+      </button>
+      <button class="hbtn" onclick="openCart()" title="Cart">
+        <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="hbadge hidden" id="cartBadge">0</span>
+      </button>
+    </div>
+  </div>
+  <nav class="nav-bar" id="navBar">
+    <span class="nav-link nav-deals active" onclick="filterCat('all',this)">🔥 All Deals</span>
+    <span class="nav-link" onclick="filterCat('electronics',this)"><span class="cat-emoji">📱</span> Electronics</span>
+    <span class="nav-link" onclick="filterCat('gaming',this)"><span class="cat-emoji">🎮</span> Gaming</span>
+    <span class="nav-link" onclick="filterCat('fashion',this)"><span class="cat-emoji">👗</span> Fashion</span>
+    <span class="nav-link" onclick="filterCat('beauty',this)"><span class="cat-emoji">💄</span> Beauty</span>
+    <span class="nav-link" onclick="filterCat('home',this)"><span class="cat-emoji">🏠</span> Home & Living</span>
+    <span class="nav-link" onclick="filterCat('sports',this)"><span class="cat-emoji">⚽</span> Sports</span>
+    <span class="nav-link" onclick="filterCat('books',this)"><span class="cat-emoji">📚</span> Books & Learning</span>
+    <span class="nav-link" onclick="filterCat('food',this)"><span class="cat-emoji">🍕</span> Food & Grocery</span>
+    <span class="nav-link" onclick="filterCat('toys',this)"><span class="cat-emoji">🧸</span> Toys</span>
+  </nav>
+</header>
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="hero-main" onclick="filterCat('electronics',document.querySelector('[onclick*=electronics]'))">
+    <div class="hero-content">
+      <div class="hero-tag">🔥 Summer Mega Sale</div>
+      <h1>Shop Smart,<br>Save <span>Big.</span></h1>
+      <p class="hero-sub">Discover thousands of products across 10 categories. Best prices, fast delivery, and trusted brands — all in one place.</p>
+      <div class="hero-btns">
+        <button class="btn-hero btn-hero-primary" onclick="event.stopPropagation();filterCat('all',document.querySelector('.nav-deals'))">Shop Now →</button>
+        <button class="btn-hero btn-hero-secondary" onclick="event.stopPropagation();openAuth()">Join & Save</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>50K+</strong><span>PRODUCTS</span></div>
+        <div class="hero-stat"><strong>2M+</strong><span>CUSTOMERS</span></div>
+        <div class="hero-stat"><strong>4.9★</strong><span>RATING</span></div>
+      </div>
+    </div>
+    <div class="hero-deco">
+      <div class="deco-card"><span class="deco-emoji">📱</span><div class="deco-label">Electronics</div></div>
+      <div class="deco-card"><span class="deco-emoji">🎮</span><div class="deco-label">Gaming</div></div>
+      <div class="deco-card"><span class="deco-emoji">💄</span><div class="deco-label">Beauty</div></div>
+    </div>
+  </div>
+  <div class="hero-side">
+    <div class="hero-card hero-card-1" onclick="filterCat('beauty',document.querySelector('[onclick*=beauty]'))">
+      <div class="hero-card-icon">💄</div>
+      <div class="hero-card-info"><h4>Beauty & Skincare</h4><p>Glow up with top brands</p></div>
+      <div class="hero-card-badge">40% OFF</div>
+    </div>
+    <div class="hero-card hero-card-2" onclick="filterCat('gaming',document.querySelector('[onclick*=gaming]'))">
+      <div class="hero-card-icon">🎮</div>
+      <div class="hero-card-info"><h4>Gaming Zone</h4><p>Level up your setup</p></div>
+      <div class="hero-card-badge">NEW</div>
+    </div>
+    <div class="hero-card hero-card-3" onclick="filterCat('fashion',document.querySelector('[onclick*=fashion]'))">
+      <div class="hero-card-icon">👗</div>
+      <div class="hero-card-info"><h4>Fashion Trends</h4><p>Style for every occasion</p></div>
+      <div class="hero-card-badge">HOT</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CATEGORY PILLS ===== -->
+<div class="cats-section">
+  <div class="cats-scroll" id="catPills">
+    <div class="cat-pill active" onclick="filterCatPill('all',this)"><span class="cat-pill-emoji">⚡</span><span class="cat-pill-name">All</span></div>
+    <div class="cat-pill" onclick="filterCatPill('electronics',this)"><span class="cat-pill-emoji">📱</span><span class="cat-pill-name">Electronics</span></div>
+    <div class="cat-pill" onclick="filterCatPill('gaming',this)"><span class="cat-pill-emoji">🎮</span><span class="cat-pill-name">Gaming</span></div>
+    <div class="cat-pill" onclick="filterCatPill('fashion',this)"><span class="cat-pill-emoji">👗</span><span class="cat-pill-name">Fashion</span></div>
+    <div class="cat-pill" onclick="filterCatPill('beauty',this)"><span class="cat-pill-emoji">💄</span><span class="cat-pill-name">Beauty</span></div>
+    <div class="cat-pill" onclick="filterCatPill('home',this)"><span class="cat-pill-emoji">🏠</span><span class="cat-pill-name">Home</span></div>
+    <div class="cat-pill" onclick="filterCatPill('sports',this)"><span class="cat-pill-emoji">⚽</span><span class="cat-pill-name">Sports</span></div>
+    <div class="cat-pill" onclick="filterCatPill('books',this)"><span class="cat-pill-emoji">📚</span><span class="cat-pill-name">Books</span></div>
+    <div class="cat-pill" onclick="filterCatPill('food',this)"><span class="cat-pill-emoji">🍕</span><span class="cat-pill-name">Food</span></div>
+    <div class="cat-pill" onclick="filterCatPill('toys',this)"><span class="cat-pill-emoji">🧸</span><span class="cat-pill-name">Toys</span></div>
+  </div>
+</div>
+
+<!-- ===== PRODUCTS SECTION ===== -->
+<div class="section" id="productsSection">
+  <div class="sec-header">
+    <div class="sec-title" id="sectionTitle">
+      ⚡ All Products
+      <span class="label-badge badge-hot">HOT DEALS</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <select id="sortSelect" onchange="sortProducts()" style="border:1.5px solid var(--border);border-radius:var(--r8);padding:8px 14px;font-size:13px;font-family:'DM Sans',sans-serif;background:var(--white);color:var(--dark);outline:none;cursor:pointer">
+        <option value="default">Sort: Featured</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating">Highest Rated</option>
+        <option value="discount">Biggest Discount</option>
+      </select>
+      <span class="sec-link" onclick="filterCat('all',document.querySelector('.nav-deals'))">View All →</span>
+    </div>
+  </div>
+  <div class="prod-grid prod-grid-5" id="productsGrid"></div>
+  <div style="text-align:center;margin-top:32px" id="loadMoreWrap">
+    <button onclick="loadMore()" style="background:var(--white);border:2px solid var(--border);border-radius:var(--r8);padding:13px 36px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;color:var(--dark)" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--dark)'">
+      Load More Products
+    </button>
+  </div>
+</div>
+
+<!-- ===== DEALS BANNER ===== -->
+<div class="deals-banner reveal">
+  <div class="deals-left">
+    <h2>Flash Deals<br><span>Ending Soon!</span></h2>
+    <p>Don't miss out on today's best offers. Limited stock available.</p>
+    <div class="countdown">
+      <div class="cd-block"><span class="cd-num" id="cd-h">08</span><span class="cd-label">Hours</span></div>
+      <div class="cd-block"><span class="cd-num" id="cd-m">42</span><span class="cd-label">Mins</span></div>
+      <div class="cd-block"><span class="cd-num" id="cd-s">17</span><span class="cd-label">Secs</span></div>
+    </div>
+  </div>
+  <div class="deals-right">
+    <div class="deal-card" onclick="filterCat('electronics',document.querySelector('[onclick*=electronics]'))"><span class="deal-card-emoji">📱</span><h5>Smartphones</h5><p>Top brands</p><div class="deal-off">Up to 45% off</div></div>
+    <div class="deal-card" onclick="filterCat('gaming',document.querySelector('[onclick*=gaming]'))"><span class="deal-card-emoji">🎮</span><h5>Gaming</h5><p>Consoles & more</p><div class="deal-off">Up to 35% off</div></div>
+    <div class="deal-card" onclick="filterCat('beauty',document.querySelector('[onclick*=beauty]'))"><span class="deal-card-emoji">💄</span><h5>Beauty</h5><p>Skincare & makeup</p><div class="deal-off">Up to 60% off</div></div>
+    <div class="deal-card" onclick="filterCat('fashion',document.querySelector('[onclick*=fashion]'))"><span class="deal-card-emoji">👗</span><h5>Fashion</h5><p>Summer collection</p><div class="deal-off">Up to 50% off</div></div>
+  </div>
+</div>
+
+<!-- ===== BRANDS ===== -->
+<div class="brands-section reveal">
+  <div class="sec-header"><div class="sec-title">🏷️ Top Brands</div></div>
+  <div class="brands-scroll">
+    <div class="brand-chip">Apple</div><div class="brand-chip">Samsung</div><div class="brand-chip">Sony</div>
+    <div class="brand-chip">Nike</div><div class="brand-chip">Adidas</div><div class="brand-chip">L'Oréal</div>
+    <div class="brand-chip">Nintendo</div><div class="brand-chip">IKEA</div><div class="brand-chip">Dyson</div>
+    <div class="brand-chip">Levi's</div><div class="brand-chip">Nikon</div><div class="brand-chip">Philips</div>
+    <div class="brand-chip">Puma</div><div class="brand-chip">Maybelline</div><div class="brand-chip">LEGO</div>
+  </div>
+</div>
+
+<!-- ===== TECH BAR ===== -->
+<div class="tech-bar">
+  <span class="tech-item"><span class="tech-dot"></span>Vanilla JS Frontend</span>
+  <span class="tech-item"><span class="tech-dot"></span>Pure CSS Animations</span>
+  <span class="tech-item"><span class="tech-dot"></span>Responsive Design</span>
+  <span class="tech-item"><span class="tech-dot"></span>15KB Production</span>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <span class="logo" style="color:#fff;font-size:22px">Nex<span style="color:var(--accent)">Mart</span></span>
+      <p>Modern e-commerce experience built with vanilla HTML/CSS/JS. Full shopping flow with cart, wishlist, and checkout.</p>
+      <div class="footer-socials">
+        <div class="fsoc">ig</div><div class="fsoc">tw</div><div class="fsoc">fb</div><div class="fsoc">yt</div>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h5>Shop</h5>
+      <a>Electronics</a><a>Gaming</a><a>Fashion</a><a>Beauty</a><a>Home & Living</a><a>Sports</a>
+    </div>
+    <div class="footer-col">
+      <h5>Account</h5>
+      <a>My Account</a><a>Orders</a><a>Wishlist</a><a>Returns</a><a>Track Order</a><a>Loyalty Points</a>
+    </div>
+    <div class="footer-col">
+      <h5>Help</h5>
+      <a>FAQ</a><a>Contact Us</a><a>Shipping Info</a><a>Privacy Policy</a><a>Terms of Service</a><a>About NexMart</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2024 NexMart. All rights reserved. Made with ❤️ for the web.</p>
+    <div class="pay-icons">
+      <span class="picon">VISA</span><span class="picon">MC</span><span class="picon">AMEX</span><span class="picon">UPI</span><span class="picon">PAYPAL</span>
+    </div>
+  </div>
+</footer>
+<script src="js/script.js"></script>
+</body>
+</html>
+
